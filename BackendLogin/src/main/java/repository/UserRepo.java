@@ -8,7 +8,7 @@ import org.springframework.data.repository.CrudRepository;
 import Tables.UserTable;
 
 
-public interface UserRepo extends CrudRepository<UserTable,Long>{
+public interface UserRepo extends JpaRepository<UserTable,Long>{
 	UserTable findByEmail(String email);
 	Optional<UserTable> findById(Long id);
 }

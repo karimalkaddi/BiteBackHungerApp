@@ -3,83 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - Bite Back Hunger</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: url('https://source.unsplash.com/1600x900/?food,poverty') no-repeat center center/cover;
-            color: black;
-        }
-        .container {
-            width: 80%;
-            margin: auto;
-            overflow: hidden;
-            background: rgba(144, 238, 144, 0.9);
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 20px;
-        }
-        header {
-            text-align: center;
-            padding: 20px;
-            background: rgba(255, 87, 51, 0.9);
-            color: white;
-        }
-        section {
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.9);
-            margin-top: 20px;
-            border-radius: 8px;
-        }
-        h1, h2 {
-            color: black;
-        }
-        p {
-            font-size: 16px;
-            line-height: 1.6;
-            color: black;
-        }
-        footer {
-            text-align: center;
-            padding: 20px;
-            background: #222;
-            color: white;
-            margin-top: 20px;
-        }
-    </style>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const missionText = "Bite Back Hunger is dedicated to tackling food insecurity in London by connecting local food banks, charities, and businesses to ensure that those in need have access to nutritious meals. Our mission aligns with the UN Sustainable Development Goal of Zero Hunger.";
-            document.getElementById("mission").innerText = missionText;
-        });
-    </script>
+    <title>Bite Back Hunger</title>
+    <link rel="icon" href="/favicon.ico"> <!-- Optional favicon -->
 </head>
 <body>
-    <header>
-        <h1>About Bite Back Hunger</h1>
-    </header>
-    
-    <div class="container">
-        <section>
-            <h2>Our Mission</h2>
-            <p id="mission"></p>
-        </section>
-        
-        <section>
-            <h2>How We Help</h2>
-            <p>We provide a web application that allows users to locate nearby food banks, donate food and funds, and coordinate food deliveries from local restaurants to food charities. Our platform also supports shelters by offering access to resources for those in need of a safe place to stay.</p>
-        </section>
-        
-        <section>
-            <h2>Security & Community</h2>
-            <p>Security is a top priority. We implement two-factor authentication and encrypted transactions to protect our users. Our community-focused platform welcomes volunteers who wish to contribute time, resources, and skills to support our cause.</p>
-        </section>
-    </div>
-    
-    <footer>
-        <p>&copy; 2025 Bite Back Hunger. All Rights Reserved.</p>
-    </footer>
+    <div id="root"></div> <!-- React mounts here -->
+    <script type="module" src="/src/main.jsx"></script> <!-- Entry point -->
 </body>
 </html>

@@ -1,0 +1,191 @@
+/* index.css */
+
+/* Base resets and global typography */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #fff; /* White background */
+  color: #333;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Global container for pages */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header (if you add one) */
+header {
+  background: #d32f2f; /* Bold red */
+  color: #fff;
+  text-align: center;
+  padding: 20px;
+}
+
+/* Navigation (if needed) */
+nav {
+  background: #f44336; /* Lighter red */
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+  transition: color 0.3s;
+}
+
+nav a:hover {
+  color: #ffebee;
+}
+
+/* Home Page Styling */
+.homepage-container {
+  text-align: center;
+  padding: 50px 20px;
+  background: #f8d7da; /* Soft red/pinkish background */
+}
+
+.homepage-container h1 {
+  color: #b71c1c; /* Dark red */
+  font-size: 3rem;
+  margin-bottom: 20px;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.homepage-container p {
+  color: #b71c1c;
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+}
+
+.homepage-buttons button {
+  background-color: #d32f2f;
+  border: none;
+  color: #fff;
+  padding: 12px 25px;
+  margin: 10px;
+  border-radius: 5px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.homepage-buttons button:hover {
+  background-color: #b71c1c;
+}
+
+/* Auth Pages: Login, Register, OTP Verification, Forgot Password */
+.auth-container {
+  background: #fff;
+  max-width: 400px;
+  margin: 30px auto;
+  padding: 25px;
+  border: 1px solid #d32f2f;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(211, 47, 47, 0.2);
+}
+
+.auth-container h2 {
+  color: #d32f2f;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.auth-container input,
+.auth-container select,
+.auth-container button {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+.auth-container button {
+  background-color: #d32f2f;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.auth-container button:hover {
+  background-color: #b71c1c;
+}
+
+.auth-container .error {
+  color: #d32f2f;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* Business Profile Page Styling */
+.profile-container,
+.profile-form {
+  background: #fff;
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 25px;
+  border: 1px solid #d32f2f;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(211, 47, 47, 0.2);
+}
+
+.profile-container h1 {
+  text-align: center;
+  color: #d32f2f;
+  margin-bottom: 20px;
+}
+
+.profile-container p,
+.profile-container label {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.profile-container input,
+.profile-container select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+/* Footer (if you add one) */
+footer {
+  text-align: center;
+  background: #d32f2f;
+  color: #fff;
+  padding: 10px;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+  .homepage-container h1 {
+    font-size: 2.5rem;
+  }
+  .auth-container,
+  .profile-container {
+    margin: 10px;
+    padding: 15px;
+  }
+}

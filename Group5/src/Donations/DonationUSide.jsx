@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Await, useLocation, useNavigate } from 'react-router-dom';
 import UserLayout from '../Components/UserLayout';
 import axios from 'axios';
 
@@ -10,16 +10,14 @@ function DonationUSide() {
     const donationName = queryParams.get('donationName');
     const locations = queryParams.get('location');
     const code = queryParams.get('code');
-    const donationId = queryParams.get('id');
+    const donationId = parseInt(queryParams.get('id'), 10);
 
     const Uid = sessionStorage.getItem("idUser");
-
-
+    const { setNavigateHome } = useNavigation();  
    
 
     const HandleSubmit = async () => {
 
-        
             const get = await axios.get(`http://localhost:8080/Donations/findByDonationId/${donationId}`);
             const response = get.data;
             const dI = response.donationId;
@@ -27,12 +25,14 @@ function DonationUSide() {
             const CO = response.code;
             const LO = response.location;
             const NA = response.name;
+            
 
            
 
-          await axios.delete(`http://localhost:8080/Donations/delete/${donationId}`);
-       
-        
+      
+          
+           
+          const deletes = await  axios.delete(`http://localhost:8080/Donations/delete/${donationId}`)
                 const dataToSend = {
                     donationId: dI,
                     restaurantId: RI,
@@ -43,17 +43,11 @@ function DonationUSide() {
                     name: NA
                 };
                 const pos = await axios.post('http://localhost:8080/Donations/AddDonations', dataToSend);// once report page made post to that database
+                alert('Donation completed');
+                navigate('/UserDonate');
+                return true;
 
             
-                if (pos.status === 201) {
-                    alert('Donation completed');
-                    navigate('/UHomePage');
-                } else {
-                    alert('Error in posting the donation');
-                }
-            
-        
-       
     };
 
     return (
@@ -64,7 +58,7 @@ function DonationUSide() {
                     <h1>Donation Details for {donationName}</h1>
                     <ul>
                         <li><strong>Donation Name:</strong> {donationName}{}</li>
-                        <li><strong>Location:</strong> {locations} {donationId}</li>
+                        <li><strong>Location:</strong> {locations} </li>
                         <li><strong>Donation Code:</strong> {code}</li>
                     </ul>
                 </div>
@@ -72,9 +66,11 @@ function DonationUSide() {
                 <p>No donation details available.</p>
             )}
 
-            <button onClick={HandleSubmit} type="submit">
+            <button onClick={HandleSubmit} type="button">
                 Submit
             </button>
+
+         
         </div>
     );
 }

@@ -20,7 +20,11 @@ public class emailService {
 	    }
 		
 		SimpleMailMessage message = new SimpleMailMessage();
+<<<<<<< Updated upstream
 		message.setFrom("sinclairrsn1@gmail.com");
+=======
+		message.setFrom("bitebackhunger1@gmail.com");
+>>>>>>> Stashed changes
 		message.setTo(toEmail);
 		message.setText(body);
 		message.setSubject(subject);

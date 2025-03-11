@@ -15,18 +15,10 @@ public class mailConfig {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
         mailSender.setHost("smtp.gmail.com");
         mailSender.setPort(587);
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-        mailSender.setUsername("sinclairrsn1@gmail.com");
-        mailSender.setPassword("jspw ryec vlly mvbf");
-=======
+
         mailSender.setUsername("bitebackhunger1@gmail.com");
         mailSender.setPassword("utto omvz osif wxdj");
->>>>>>> Stashed changes
-=======
-        mailSender.setUsername("bitebackhunger1@gmail.com");
-        mailSender.setPassword("utto omvz osif wxdj");
->>>>>>> Stashed changes
+
 
         Properties properties = mailSender.getJavaMailProperties();
         properties.put("mail.smtp.auth", "true");

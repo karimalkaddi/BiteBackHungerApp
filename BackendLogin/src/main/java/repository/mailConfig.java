@@ -15,17 +15,11 @@ public class mailConfig {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
         mailSender.setHost("smtp.gmail.com");
         mailSender.setPort(587);
-<<<<<<< HEAD
 
         mailSender.setUsername("bitebackhunger1@gmail.com");
         mailSender.setPassword("utto omvz osif wxdj");
 
 
-=======
-        mailSender.setUsername("bitebackhunger1@gmail.com");
-        mailSender.setPassword("utto omvz osif wxdj");
-
->>>>>>> 0eff5788f0e68dd99e1909f0b2df62c633dbe335
         Properties properties = mailSender.getJavaMailProperties();
         properties.put("mail.smtp.auth", "true");
         properties.put("mail.smtp.starttls.enable", "true");

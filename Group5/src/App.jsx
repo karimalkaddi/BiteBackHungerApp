@@ -17,6 +17,8 @@ import Tasks from './Components/Tasks';
 import Charities from './Pages/ikhra-foodbanks';
 import AboutUs from './Pages/AboutUs';
 import ProfilePage from './Pages/ProfilePage-ikhra';
+import Maps from './Karim/map';
+
 
 
 
@@ -51,7 +53,7 @@ import ProfilePage from './Pages/ProfilePage-ikhra';
           <Route path={'/Map'} element={<Map/>}></Route>          
           <Route path={'/Profile'} element={<ProfilePage/>}></Route>
           <Route path={'/AboutUs'} element={<AboutUs/>}></Route>
-          
+          <Route path={'/Profile'} element={<ProfilePage/>}></Route>
           
    
           

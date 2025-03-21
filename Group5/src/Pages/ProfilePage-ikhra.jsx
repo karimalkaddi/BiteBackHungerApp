@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import UserLayout from '../Components/UserLayout';
 import RestaurantLayout from '../Components/RestaurantLayout';
@@ -87,6 +88,7 @@ function ProfilePage() {
         }
     };
 
+
     const styles = {
         container: {
             width: '60%',
@@ -156,6 +158,7 @@ function ProfilePage() {
     };
 
     return (
+
         <div>{signInUser ? (
             <UserLayout />
         ) : signInRestaurant ? (
@@ -205,6 +208,8 @@ function ProfilePage() {
             </button>
         </div>
     </div>
+
+
     );
 };
 

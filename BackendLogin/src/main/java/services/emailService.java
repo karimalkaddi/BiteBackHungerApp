@@ -20,6 +20,7 @@ public class emailService {
 	    }
 		
 		SimpleMailMessage message = new SimpleMailMessage();
+
 		message.setFrom("bitebackhunger1@gmail.com");
 		message.setTo(toEmail);
 		message.setText(body);

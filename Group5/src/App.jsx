@@ -25,6 +25,7 @@ import Maps from './Karim/map';
 
 
 
+
   function App() {
 
    
@@ -49,7 +50,8 @@ import Maps from './Karim/map';
           <Route path={'/SignInHome'} element={<SignInHome/>}></Route>
           <Route path={'/Tasks'} element={<Tasks/>}></Route>
           <Route path={'/Charities'} element={<Charities/>}></Route>
-          <Route path={'/Map'} element={<Maps/>}></Route>
+          <Route path={'/Map'} element={<Map/>}></Route>          
+          <Route path={'/Profile'} element={<ProfilePage/>}></Route>
           <Route path={'/AboutUs'} element={<AboutUs/>}></Route>
           <Route path={'/Profile'} element={<ProfilePage/>}></Route>
           

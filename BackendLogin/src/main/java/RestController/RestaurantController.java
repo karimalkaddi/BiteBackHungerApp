@@ -1,10 +1,14 @@
 package RestController;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
-
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import DataTransferObject.DTORestaurants;
 import Tables.RestaurantTable;
+import Utils.HashUtil;
+import jakarta.validation.Valid;
 import services.RestaurantServices;
 
 @RestController
@@ -31,24 +37,36 @@ public class RestaurantController {
     }
 
 
-    //Post a User
-    @PostMapping("/AddUser")
-    public ResponseEntity<Optional<RestaurantTable>> addUser(@RequestBody DTORestaurants data) {
-    	
-    	if (
-    		data.getName()==null ||
-    		data.getEmail()==null ||
-    		data.getPassword()==null ||
-    		data.getUserType() == null) {
-            return new ResponseEntity<>(Optional.ofNullable(null), HttpStatus.BAD_REQUEST);
-        }
-    	
-    	RestaurantTable newUser = new RestaurantTable(data.getName(), data.getEmail(),
-    			data.getPassword(), data.getUserType());
-    	restaurantService.addUser(newUser);
-    	return new ResponseEntity<>(Optional.ofNullable(newUser),HttpStatus.CREATED);
+@PostMapping("/AddUser")
+public ResponseEntity<?> addUser(@Valid @RequestBody DTORestaurants data, BindingResult result) {
 
+    // ✅ Check for Validation Errors
+    if (result.hasErrors()) {
+        Map<String, String> errors = new HashMap<>();
+        for (FieldError error : result.getFieldErrors()) {
+            errors.put(error.getField(), error.getDefaultMessage());
+        }
+        return ResponseEntity.badRequest().body(errors);
     }
+
+    // ✅ Hash Password
+    String hashedPassword = HashUtil.hashPassword(data.getPassword());
+
+    // ✅ Create User Object
+    RestaurantTable newUser = new RestaurantTable(data.getName(), data.getEmail(), hashedPassword, data.getUserType());
+
+    try {
+        // ✅ Try Saving User
+        restaurantService.addUser(newUser);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Optional.of(newUser));
+    } catch (DataIntegrityViolationException ex) {
+        // ✅ Handle Unique Constraint Violation (Duplicate Email)
+        return ResponseEntity.badRequest().body(Map.of("error", "Email already exists. Please use a different email."));
+    } catch (Exception ex) {
+        // ✅ Handle Other Unexpected Exceptions
+        return ResponseEntity.internalServerError().body(Map.of("error", "Something went wrong. Please try again."));
+    }
+}
     
     //Get User by ID
     @GetMapping("/id/{id}")
@@ -71,17 +89,23 @@ public class RestaurantController {
         return new ResponseEntity<>( HttpStatus.OK);
     }
     
-    //Get User by Email
-    @GetMapping("/email/{email}")
-    public ResponseEntity<RestaurantTable> getUserByEmail(@PathVariable(value = "email") String email) {
-    	Optional<RestaurantTable> user1 = Optional.ofNullable(restaurantService.findByEmail(email));
-		if (user1.isPresent())
-		{
-			return new ResponseEntity<>(user1.get(), HttpStatus.OK);
-
-			}
-		return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-    }
+	@GetMapping("/email/{email}")
+	public ResponseEntity<?> getUserByEmail(@PathVariable(value = "email") String email) {
+	
+		// ✅ Check if email is empty
+		if (email == null || email.trim().isEmpty()) {
+			return ResponseEntity.badRequest().body(Map.of("error", "Email is required"));
+		}
+	
+		// ✅ Check if user exists
+		Optional<RestaurantTable> user = Optional.ofNullable(restaurantService.findByEmail(email));
+	
+		if (user.isPresent()) {
+			return ResponseEntity.ok(user.get());
+		} else {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found with this email"));
+		}
+	}
 
     @PutMapping ("/Update/{email}")
 	public ResponseEntity<RestaurantTable> UpdateUserByEmail (@PathVariable (value ="email") String email, @RequestBody RestaurantTable NewUser) 

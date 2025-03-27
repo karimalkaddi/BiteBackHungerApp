@@ -9,6 +9,8 @@ function Maps() {
     const [signInUser, setSignInUser] = useState("");
     const [signInRestaurant, setSignInRestaurant] = useState("");
     const [locations, setLocations] = useState([]); // State to store locations data
+    const [markers, setMarkers] = useState([]); // State to store map markers
+    const [mapInstance, setMapInstance] = useState(null); // Store the Google Map instance
 
     const fetchSignedInUser = () => {
         const UI = sessionStorage.getItem("userEmail");
@@ -30,7 +32,15 @@ function Maps() {
         const fetchLocations = async () => {
             try {
                 const response = await axios.get('http://localhost:8080/locations/all');
-                setLocations(response.data); // Set the fetched data to the state
+                const parsedLocations = response.data.map((loc) => {
+                    const [lat, lng] = loc.location.split(',').map(Number); // Split and parse lat/lng
+                    return {
+                        ...loc,
+                        lat,
+                        lng,
+                    };
+                });
+                setLocations(parsedLocations); // Set the parsed data to the state
             } catch (error) {
                 console.error('Error fetching locations:', error);
             }
@@ -47,48 +57,62 @@ function Maps() {
         document.body.appendChild(script);
 
         window.initMap = initMap; // Attach the initMap function to the window object
-    }, []);
-
-    let map;
-    let markers = [];
-    let userLocationMarker = null;
+    }, [locations]); // Re-run when locations change
 
     const initMap = () => {
-        map = new google.maps.Map(document.getElementById("map"), {
-            center: { lat: 51.5074, lng: -0.1278 },
+        const newMap = new google.maps.Map(document.getElementById("map"), {
+            center: { lat: 51.5074, lng: -0.1278 }, // Default center (London)
             zoom: 12,
             zoomControl: true,
             streetViewControl: false,
-            mapTypeControl: true
+            mapTypeControl: true,
         });
 
-        locations.forEach((location) => {
+        setMapInstance(newMap); // Store the map instance
+
+        // Add markers to the map
+        const newMarkers = locations.map((location) => {
             const marker = new google.maps.Marker({
-                position: { lat: parseFloat(location.location.split(',')[0]), lng: parseFloat(location.location.split(',')[1]) },
-                map: map,
-                title: location.name,
+                position: { lat: location.lat, lng: location.lng },
+                map: newMap, // Use newMap instead of map
+                title: location.name, // Use name for the marker title
                 type: location.type,
+                icon: {
+                    url: "http://maps.google.com/mapfiles/ms/icons/red-dot.png", // Red dot marker
+                },
             });
 
+            // Add info window
             const infoWindow = new google.maps.InfoWindow({
-                content: `<div class="info-window-content"><strong>${location.name}</strong><br>Type: ${location.type}</div>`,
+                content: `
+                    <div class="info-window-content">
+                        <strong>${location.name}</strong><br>
+                        Type: ${location.type}<br>
+                        <a href="https://www.google.com/maps?q=${location.lat},${location.lng}" target="_blank" style="color: blue; text-decoration: underline;">
+                            Get Directions
+                        </a>
+                    </div>
+                `,
             });
 
             marker.addListener("click", () => {
-                infoWindow.open(map, marker);
+                infoWindow.open(newMap, marker);
             });
 
-            markers.push(marker);
+            return marker;
         });
+
+        setMarkers(newMarkers); // Save markers to state
     };
 
     const filterMarkers = () => {
         const selectedCategory = document.getElementById("categoryFilter").value;
+
         markers.forEach(marker => {
             if (selectedCategory === "all" || marker.type === selectedCategory) {
-                marker.setMap(map);
+                marker.setMap(mapInstance); // Use mapInstance
             } else {
-                marker.setMap(null);
+                marker.setMap(null); // Hide the marker
             }
         });
     };
@@ -100,18 +124,14 @@ function Maps() {
                 const userLng = position.coords.longitude;
                 const userLocation = new google.maps.LatLng(userLat, userLng);
 
-                if (userLocationMarker) {
-                    userLocationMarker.setMap(null);
-                }
-
-                userLocationMarker = new google.maps.Marker({
+                const userLocationMarker = new google.maps.Marker({
                     position: userLocation,
-                    map: map,
+                    map: mapInstance, // Use mapInstance
                     title: "Your Location",
                 });
 
-                map.setCenter(userLocation);
-                map.setZoom(14);
+                mapInstance.setCenter(userLocation);
+                mapInstance.setZoom(14);
             }, () => {
                 alert("Geolocation service failed.");
             });
@@ -157,7 +177,7 @@ function Maps() {
                         <tr>
                             <th style={{ border: '1px solid #ddd', padding: '8px' }}>Name</th>
                             <th style={{ border: '1px solid #ddd', padding: '8px' }}>Type</th>
-                            <th style={{ border: '1px solid #ddd', padding: '8px' }}>Location</th>
+                            <th style={{ border: '1px solid #ddd', padding: '8px' }}>Coordinates</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -165,7 +185,7 @@ function Maps() {
                             <tr key={index}>
                                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{location.name}</td>
                                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{location.type}</td>
-                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{location.location}</td>
+                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{location.lat}, {location.lng}</td>
                             </tr>
                         ))}
                     </tbody>

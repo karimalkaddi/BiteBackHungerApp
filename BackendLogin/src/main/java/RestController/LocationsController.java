@@ -37,4 +37,6 @@ public class LocationsController {
         locationsService.deleteLocationById(id);
         return ResponseEntity.ok().build();
     }
+
+    
 }

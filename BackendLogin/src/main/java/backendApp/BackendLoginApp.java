@@ -10,6 +10,10 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import services.LocationsService;
+
+import org.springframework.boot.CommandLineRunner;
+
 @SpringBootApplication
 @EnableJpaAuditing
 @EntityScan("Tables")
@@ -19,23 +23,28 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @ComponentScan("services")
 @ComponentScan("backendapp")
 public class BackendLoginApp {
-	
 
-	public static void main(String[] args) {
-		SpringApplication.run(BackendLoginApp.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(BackendLoginApp.class, args);
+    }
 
-@Bean
-	public WebMvcConfigurer corsConfigurer() {
-		return new WebMvcConfigurer() {
-			@Override
-			public void addCorsMappings(CorsRegistry registry) {
-				registry.addMapping("/**")
-				.allowedMethods("GET","POST","PUT","DELETE","PATCH")
-				.allowedOrigins("http://localhost:5173");
-				
-			}
-		};
-	}
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/**")
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH")
+                        .allowedOrigins("http://localhost:5173");
+            }
+        };
+    }
 
+    // Add the CommandLineRunner bean here
+    @Bean
+    public CommandLineRunner run(LocationsService locationsService) {
+        return args -> {
+            locationsService.addInitialLocations();
+        };
+    }
 }

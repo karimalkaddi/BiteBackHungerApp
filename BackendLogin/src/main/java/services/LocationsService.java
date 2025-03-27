@@ -30,4 +30,21 @@ public class LocationsService {
     public void deleteLocationById(String id) {
         locationsRepo.deleteById(id);
     }
+
+
+    public void addInitialLocations() {
+        List<locations> initialLocations = List.of(
+            new locations("foodbank", "51.4531,-0.9750", "The Trussell Trust – Food Bank"),
+            new locations("foodbank", "51.5484,-0.0591", "Hackney Food Bank"),
+            new locations("shelter", "51.5166,-0.0711", "Crisis Skylight Centre"),
+            new locations("shelter", "51.5156,-0.0676", "The Whitechapel Centre"),
+            new locations("charity", "51.4970,-0.0990", "The Salvation Army"),
+            new locations("charity", "51.4933,-0.0927", "London Homeless Shelter"),
+            new locations("restaurant", "51.5267,-0.0754", "Dishoom Shoreditch"),
+            new locations("restaurant", "51.5125,-0.1992", "The Karim")
+            
+        );
+    
+        locationsRepo.saveAll(initialLocations);
+    }
 }

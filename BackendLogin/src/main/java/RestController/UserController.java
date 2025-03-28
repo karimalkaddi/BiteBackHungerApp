@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 import DataTransferObject.DataTransfer;
 import Tables.UserTable;
-import Utils.HashUtil;
 import jakarta.validation.Valid;
 import services.UserService;
 
@@ -30,6 +30,15 @@ public class UserController {
     @Autowired
 	UserService userService;
     
+        @Autowired
+	private PasswordEncoder passwordEncoder;
+
+	@Autowired
+    public UserController(UserService userService, PasswordEncoder passwordEncoder) {
+        this.userService = userService;
+        this.passwordEncoder = passwordEncoder;
+    }
+
     // Get All Users
     @GetMapping("/AllUsers")
     public List<UserTable> getUsers() {
@@ -38,10 +47,10 @@ public class UserController {
 
 
     //Post a User
-	// Post a User
 	@PostMapping("/AddUser")
     public ResponseEntity<?> addUser(@Valid @RequestBody DataTransfer data, BindingResult result) {
         // ✅ Handle Validation Errors from the Model
+        
         if (result.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
             for (FieldError error : result.getFieldErrors()) {
@@ -50,11 +59,13 @@ public class UserController {
             return ResponseEntity.badRequest().body(errors);
         }
 
-        // ✅ Hash Password
-        String hashedPassword = HashUtil.hashPassword(data.getPassword());
+        // ✅ Hash Password using Bcrypt
+        String encryptedPassword = passwordEncoder.encode(data.getPassword());
+        System.out.println("Encrypted Password: " + encryptedPassword); // Debugging Log
+
 
         // ✅ Create User Object
-        UserTable newUser = new UserTable(data.getName(), data.getEmail(), hashedPassword, data.getUserType());
+        UserTable newUser = new UserTable(data.getName(), data.getEmail(), encryptedPassword, data.getUserType());
 
         try {
             // ✅ Try Saving User
@@ -67,9 +78,9 @@ public class UserController {
             // ✅ Handle Other Unexpected Exceptions
             return ResponseEntity.internalServerError().body(Map.of("error", "Something went wrong. Please try again."));
         }
-    
-		 
+
 	}
+    
     
     //Get User by ID
     @GetMapping("/{id}")
@@ -93,21 +104,36 @@ public class UserController {
     }
     
     //Get User by Email
-    @GetMapping("/findByEmail/{email}")
-	public ResponseEntity<?> getUserByEmail(@PathVariable(value = "email") String email) {
-		if (email == null || email.trim().isEmpty()) {
-			return ResponseEntity.badRequest().body(Map.of("error", "Email is required"));
-		}
+    @PostMapping("/findByEmail")
+    public ResponseEntity<String> getUserByEmail(@RequestBody DataTransfer data) {
+        if (data.getEmail() == null || data.getPassword() == null) {
+            return ResponseEntity.badRequest().body("Email and password are required");
+        }
+
+        // ✅ Fetch user by email
+        UserTable user = userService.findByEmail(data.getEmail());
+		var paswrd =  user.getPassword();
+
+		System.out.println("stored Password : " + paswrd);
+
+        if (user != null) {
+            System.out.println("Entered Password: " + data.getPassword());
+            System.out.println("Stored Encrypted Password: " + user.getPassword());
+ 
 	
-		// ✅ Check if the user exists
-		Optional<UserTable> user = Optional.ofNullable(userService.findByEmail(email));
-	
-		if (user.isPresent()) {
-			return ResponseEntity.ok(user.get());
-		} else {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found with this email"));
-		}
+			boolean isMatch = passwordEncoder.matches(data.getPassword(), user.getPassword());
+			System.out.println("Password Match Result: " + isMatch);
+
+            if (isMatch) {
+                return new ResponseEntity<>("Login Successful!", HttpStatus.OK);
+            } else {
+                return new ResponseEntity<>("Invalid Credentials", HttpStatus.UNAUTHORIZED);
+            }
+        }
+        return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
     }
+
+
     @PutMapping ("/Update/{email}")
 	public ResponseEntity<UserTable> UpdateUserByEmail (@PathVariable (value ="email") String email, @RequestBody UserTable NewUser) 
 	{

@@ -48,3 +48,16 @@
 .read-the-docs {
   color: #388e3c; /* Deep green text */
 }
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+}
+
+.main-content {
+  margin-top: 70px; /* Height of the navbar plus some spacing */
+  padding: 2rem;
+  width: 100vw;
+}

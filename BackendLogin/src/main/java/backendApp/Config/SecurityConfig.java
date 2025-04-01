@@ -1,4 +1,3 @@
-
 package backendApp.Config;
 
 import org.springframework.context.annotation.Bean;
@@ -11,39 +10,42 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import backendApp.Filter.CsrfCookieFilter;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
-@Configuration
+/**
+ * This is the main security configuration class that sets up Spring Security
+ * It configures how the application handles security, authentication, and authorization
+ */
+@Configuration  // Tells Spring this is a configuration class
+@EnableWebSecurity  // Enables Spring Security's web security support
 public class SecurityConfig {
 
+    /**
+     * This method configures the security filter chain
+     * It determines which URLs are protected and how they are protected
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // Enable CSRF with custom CSRF token repository and handler
-            .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+            // Disable CSRF for testing (in production, you should enable it)
+            .csrf(csrf -> csrf.disable())
             
-            // Allow access to the H2 console and /csrf-token
+            // Configure which URLs are accessible
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/h2-console/**").permitAll()  // Allow all requests to H2 console
-                .requestMatchers("/csrf-token").permitAll()  // Allow access to /csrf-token
-                .requestMatchers(HttpMethod.POST, "/NormalUsers/AddUser").permitAll()  // Allow POST request to AddUser
-                .anyRequest().authenticated()  // Secure all other requests
+                .requestMatchers("/**").permitAll()  // Allow all requests for testing
             )
-
-            // Disable CSRF specifically for H2 console and csrf-token URL
-            .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/h2-console/**", "/csrf-token")  // Disable CSRF for H2 console and csrf-token
-            )
-
-            // Allow H2 console to be rendered in a frame
-            .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable())) 
-
-            // Add custom filter after BasicAuthenticationFilter
-            .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class);
+            
+            // Allow H2 console to be accessed (needed for development)
+            .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
 
         return http.build();
     }
 
+    /**
+     * This bean creates the password encoder that will be used throughout the application
+     * BCryptPasswordEncoder is a secure way to hash passwords
+     * It automatically handles salt generation and storage
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

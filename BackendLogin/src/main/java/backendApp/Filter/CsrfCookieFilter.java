@@ -9,13 +9,29 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * This filter handles CSRF (Cross-Site Request Forgery) protection
+ * It ensures that requests come from legitimate sources
+ */
 public class CsrfCookieFilter extends OncePerRequestFilter {
+    
+    /**
+     * This method is called for each request
+     * It:
+     * 1. Gets the CSRF token from the request
+     * 2. Ensures the token is properly loaded
+     * 3. Continues the request chain
+     */
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) 
+            throws ServletException, IOException {
+        // Get the CSRF token from the request
         CsrfToken csrfToken = (CsrfToken) request.getAttribute("_csrf");
-        // Render the token value to a cookie by causing the deferred token to be loaded
+        
+        // Ensure the token is loaded (this will create a cookie if needed)
         csrfToken.getToken();
 
+        // Continue with the request
         filterChain.doFilter(request, response);
     }
 }

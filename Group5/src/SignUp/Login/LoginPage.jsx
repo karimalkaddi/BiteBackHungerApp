@@ -17,54 +17,53 @@ function LoginPage() {
         }
 
         try {
-           
-            localStorage.clear(); 
+            // Try normal user login first
+            const loginData = {
+                email: emailRef.current.value,
+                password: passwordRef.current.value
+            };
 
+            const response = await axios.post('http://localhost:8080/NormalUsers/findByEmail', loginData);
             
-            const emailCheckUser = await axios.get(`http://localhost:8080/NormalUsers/findByEmail/${emailRef.current.value}`);
-
-            const responseUser = emailCheckUser.data;
-            const passwordUser = responseUser.password;
-            const userType = responseUser.userType;
-            const idUser = responseUser.id;
-
-            if (emailCheckUser.status === 200 && passwordUser === passwordRef.current.value && userType === 'USER') {
+            if (response.status === 200 && response.data === "Login Successful!") {
                 alert("Successful login as Normal User");
-
+                // Get user details for session storage
+                const userResponse = await axios.get(`http://localhost:8080/NormalUsers/findByEmail/${emailRef.current.value}`);
+                const userData = userResponse.data;
                 
-                sessionStorage.setItem("idUser",idUser);
+                sessionStorage.setItem("idUser", userData.id);
                 sessionStorage.setItem("userEmail", emailRef.current.value);
-
                 navigate('/SignInHome');
                 return;
             }
         } catch (error) {
-            console.log("Normal User login failed: ", error); 
+            console.log("Normal User login failed: ", error);
         }
 
         try {
-          
-            const emailCheckRestaurant = await axios.get(`http://localhost:8080/Restaurant/email/${emailRef.current.value}`);
+            // Try restaurant login
+            const loginData = {
+                email: emailRef.current.value,
+                password: passwordRef.current.value
+            };
 
-            const responseRestaurant = emailCheckRestaurant.data;
-            const passwordRestaurant = responseRestaurant.password;
-            const userTypeRestaurant = responseRestaurant.userType;
-            const idRestaurant = responseRestaurant.id; 
-
-            if (emailCheckRestaurant.status === 200 && passwordRestaurant === passwordRef.current.value && userTypeRestaurant === 'BUSINESS') {
+            const response = await axios.post('http://localhost:8080/Restaurant/findByEmail', loginData);
+            
+            if (response.status === 200 && response.data === "Login Successful!") {
                 alert("Successful login as Restaurant User");
-
-               
-                sessionStorage.setItem("restaurantId", idRestaurant);
+                // Get restaurant details for session storage
+                const restaurantResponse = await axios.get(`http://localhost:8080/Restaurant/email/${emailRef.current.value}`);
+                const restaurantData = restaurantResponse.data;
+                
+                sessionStorage.setItem("restaurantId", restaurantData.id);
                 sessionStorage.setItem("restaurantEmail", emailRef.current.value);
                 navigate('/SignInHome');
                 return;
             }
         } catch (error) {
-            console.log("Restaurant User login failed: ", error); 
+            console.log("Restaurant User login failed: ", error);
         }
 
-       
         alert("Invalid login credentials.");
     };
 

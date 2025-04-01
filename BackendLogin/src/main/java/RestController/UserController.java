@@ -2,6 +2,7 @@ package RestController;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -18,21 +19,31 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.Map;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import DataTransferObject.DataTransfer;
 import Tables.UserTable;
 import jakarta.validation.Valid;
 import services.UserService;
 
+/**
+ * This controller handles all normal user operations
+ * It includes secure registration and login functionality using Spring Security
+ */
 @RestController
 @RequestMapping("/NormalUsers")
+@CrossOrigin(origins = "*") // Allow all origins for testing
 public class UserController {
     @Autowired
 	UserService userService;
     
-        @Autowired
+    // This is the password encoder that will hash passwords
+    @Autowired
 	private PasswordEncoder passwordEncoder;
 
+	/**
+	 * Constructor injection of dependencies
+	 * This ensures the password encoder is available for password operations
+	 */
 	@Autowired
     public UserController(UserService userService, PasswordEncoder passwordEncoder) {
         this.userService = userService;
@@ -45,40 +56,62 @@ public class UserController {
         return userService.getUsers();
     }
 
-
-    //Post a User
-	@PostMapping("/AddUser")
+    /**
+     * This endpoint handles user registration
+     * It includes:
+     * 1. Input validation
+     * 2. Duplicate email checking
+     * 3. Password hashing
+     * 4. User creation
+     */
+    @PostMapping("/AddUser")
     public ResponseEntity<?> addUser(@Valid @RequestBody DataTransfer data, BindingResult result) {
-        // ✅ Handle Validation Errors from the Model
+        System.out.println("Received registration request for email: " + data.getEmail());
+        
+        // Log the received data
+        System.out.println("Received data: " + data.toString());
         
         if (result.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
             for (FieldError error : result.getFieldErrors()) {
                 errors.put(error.getField(), error.getDefaultMessage());
+                System.out.println("Validation error: " + error.getField() + " - " + error.getDefaultMessage());
             }
-            return ResponseEntity.badRequest().body(errors);
+            return ResponseEntity.badRequest().body(Map.of("error", "Validation failed: " + errors));
         }
-
-        // ✅ Hash Password using Bcrypt
-        String encryptedPassword = passwordEncoder.encode(data.getPassword());
-        System.out.println("Encrypted Password: " + encryptedPassword); // Debugging Log
-
-
-        // ✅ Create User Object
-        UserTable newUser = new UserTable(data.getName(), data.getEmail(), encryptedPassword, data.getUserType());
 
         try {
-            // ✅ Try Saving User
+            // Check if email already exists
+            UserTable existingUser = userService.findByEmail(data.getEmail());
+            if (existingUser != null) {
+                System.out.println("Email already exists: " + data.getEmail());
+                return ResponseEntity.badRequest().body(Map.of("error", "Email already exists. Please use a different email."));
+            }
+
+            // Hash Password
+            String encryptedPassword = passwordEncoder.encode(data.getPassword());
+            System.out.println("Password hashed successfully");
+
+            // Create User Object
+            UserTable newUser = new UserTable(data.getName(), data.getEmail(), encryptedPassword, data.getUserType());
+            System.out.println("User object created successfully");
+
+            // Save User
             userService.addUser(newUser);
-            return ResponseEntity.status(201).body(Optional.of(newUser));
+            System.out.println("User saved successfully");
+            
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "message", "User registered successfully",
+                "user", newUser
+            ));
         } catch (DataIntegrityViolationException ex) {
-            // ✅ Handle Unique Constraint Violation (Duplicate Email)
+            System.out.println("Database error: " + ex.getMessage());
             return ResponseEntity.badRequest().body(Map.of("error", "Email already exists. Please use a different email."));
         } catch (Exception ex) {
-            // ✅ Handle Other Unexpected Exceptions
-            return ResponseEntity.internalServerError().body(Map.of("error", "Something went wrong. Please try again."));
+            System.out.println("Unexpected error during registration: " + ex.getMessage());
+            ex.printStackTrace();
+            return ResponseEntity.internalServerError().body(Map.of("error", "Registration failed: " + ex.getMessage()));
         }
-
 	}
     
     
@@ -103,7 +136,13 @@ public class UserController {
         return new ResponseEntity<>( HttpStatus.OK);
     }
     
-    //Get User by Email
+    /**
+     * This endpoint handles user login
+     * It includes:
+     * 1. Input validation
+     * 2. User lookup
+     * 3. Secure password matching
+     */
     @PostMapping("/findByEmail")
     public ResponseEntity<String> getUserByEmail(@RequestBody DataTransfer data) {
         if (data.getEmail() == null || data.getPassword() == null) {

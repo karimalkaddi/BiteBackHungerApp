@@ -52,8 +52,12 @@ function RegistrationForm() {
             return;
         }
         if (!emailRef.current.value.match(mailformat)) {
-            alert("Please add an email and make sure it's correct");
-            
+            alert("Please enter a valid email address.");
+            return;
+        }
+        if (passwordRef.current.value.length < 6) {
+            alert("Password must be at least 6 characters long.");
+            return;
         }
 
         
@@ -131,11 +135,19 @@ function RegistrationForm() {
 
            
         } catch (error) {
-            console.error(error);
-            alert("There was an error with registration");
-            window.location.reload();
-                   
-        
+            console.error("Registration error:", error);
+            if (error.response) {
+                // The request was made and the server responded with a status code
+                // that falls out of the range of 2xx
+                const errorMessage = error.response.data.error || "Registration failed. Please try again.";
+                alert(errorMessage);
+            } else if (error.request) {
+                // The request was made but no response was received
+                alert("No response from server. Please check your connection and try again.");
+            } else {
+                // Something happened in setting up the request that triggered an Error
+                alert("Error setting up the request. Please try again.");
+            }
         }
     };
 

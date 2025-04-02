@@ -7,45 +7,59 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import backendApp.Filter.CsrfCookieFilter;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
-/**
- * This is the main security configuration class that sets up Spring Security
- * It configures how the application handles security, authentication, and authorization
- */
-@Configuration  // Tells Spring this is a configuration class
-@EnableWebSecurity  // Enables Spring Security's web security support
+
+ //configures how the application handles security, authentication, and authorization
+@Configuration
+@EnableWebSecurity 
 public class SecurityConfig {
 
-    /**
-     * This method configures the security filter chain
-     * It determines which URLs are protected and how they are protected
-     */
+// method determines which URLs are protected and how they are protected
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // Disable CSRF for testing (in production, you should enable it)
-            .csrf(csrf -> csrf.disable())
+            // Configure CSRF protection
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                .ignoringRequestMatchers(
+                    "/NormalUsers/findByEmail", 
+                    "/Restaurant/findByEmail", 
+                    "/h2-console/**",
+                    "/NormalUsers/AddUser",
+                    "/Restaurant/AddUser",
+                    "/email/send",
+                    "/NormalUsers/Update/**",
+                    "/Restaurant/Update/**",
+                    "/csrf-token"  // Add CSRF token endpoint
+                )  // Ignore CSRF for login, registration, update, and H2 console
+            )
             
             // Configure which URLs are accessible
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/**").permitAll()  // Allow all requests for testing
+                .requestMatchers("/h2-console/**").permitAll()  // Allow H2 console access
+                .requestMatchers("/NormalUsers/**").permitAll()  // Allow all normal user endpoints
+                .requestMatchers("/Restaurant/**").permitAll()   // Allow all restaurant endpoints
+                .requestMatchers("/email/**").permitAll()        // Allow email endpoints
+                .requestMatchers("/csrf-token").permitAll()      // Allow CSRF token endpoint
+                .requestMatchers("/**").permitAll()              // Allow all other requests for testing
             )
             
             // Allow H2 console to be accessed (needed for development)
-            .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+            .headers(headers -> headers
+                .frameOptions(frameOptions -> frameOptions.disable())
+            );
 
         return http.build();
     }
 
-    /**
-     * This bean creates the password encoder that will be used throughout the application
-     * BCryptPasswordEncoder is a secure way to hash passwords
-     * It automatically handles salt generation and storage
-     */
+//BCryptPasswordEncoder to create secure password hashing
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

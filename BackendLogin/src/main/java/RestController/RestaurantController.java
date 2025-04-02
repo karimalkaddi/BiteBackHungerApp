@@ -17,10 +17,8 @@ import Tables.RestaurantTable;
 import jakarta.validation.Valid;
 import services.RestaurantServices;
 
-/**
- * This controller handles all restaurant-related operations
- * It includes secure registration and login functionality using Spring Security
- */
+// secure registration and login functionality using Spring Security
+
 @RestController
 @RequestMapping("/Restaurant")
 @CrossOrigin(origins = "*") // Add CORS support
@@ -32,10 +30,7 @@ public class RestaurantController {
     @Autowired
 	private PasswordEncoder passwordEncoder;
 
-	/**
-	 * Constructor injection of dependencies
-	 * This ensures the password encoder is available for password operations
-	 */
+//password encoder is available for password operations
 	@Autowired
     public RestaurantController(RestaurantServices restaurantService, PasswordEncoder passwordEncoder) {
         this.restaurantService = restaurantService;
@@ -50,7 +45,6 @@ public class RestaurantController {
 
     /**
      * This endpoint handles user registration
-     * It includes:
      * 1. Input validation
      * 2. Duplicate email checking
      * 3. Password hashing
@@ -138,7 +132,6 @@ public class RestaurantController {
     
     /**
      * This endpoint handles user login
-     * It includes:
      * 1. Input validation
      * 2. User lookup
      * 3. Secure password matching
@@ -168,24 +161,32 @@ public class RestaurantController {
     }
     
 
-    @PutMapping ("/Update/{email}")
-	public ResponseEntity<RestaurantTable> UpdateUserByEmail (@PathVariable (value ="email") String email, @RequestBody RestaurantTable NewUser) 
-	{
-		Optional<RestaurantTable> OldUser = Optional.ofNullable(restaurantService.findByEmail(email));
-		if (OldUser.isPresent())
-		{
-			RestaurantTable UpdatedUser = OldUser.get();
-			UpdatedUser.setEmail(NewUser.getEmail());
-			UpdatedUser.setName(NewUser.getName());
-			UpdatedUser.setPassword(NewUser.getPassword());
-			
-			RestaurantTable UserObject = restaurantService.save(UpdatedUser);
-			
-			return new ResponseEntity<>(UserObject, HttpStatus.OK);
-
-			}
-		return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-
-	}
+    @PutMapping("/Update/{email}")
+    public ResponseEntity<RestaurantTable> UpdateUserByEmail(@PathVariable(value = "email") String email, @RequestBody DTORestaurants NewUser) {
+        Optional<RestaurantTable> OldUser = Optional.ofNullable(restaurantService.findByEmail(email));
+        if (OldUser.isPresent()) {
+            RestaurantTable UpdatedUser = OldUser.get();
+            
+            // Only update fields that are provided
+            if (NewUser.getEmail() != null) {
+                UpdatedUser.setEmail(NewUser.getEmail());
+            }
+            if (NewUser.getName() != null) {
+                UpdatedUser.setName(NewUser.getName());
+            }
+            if (NewUser.getPassword() != null) {
+                // Hash the new password before saving
+                String hashedPassword = passwordEncoder.encode(NewUser.getPassword());
+                UpdatedUser.setPassword(hashedPassword);
+            }
+            if (NewUser.getUserType() != null) {
+                UpdatedUser.setUserType(NewUser.getUserType());
+            }
+            
+            RestaurantTable savedUser = restaurantService.save(UpdatedUser);
+            return new ResponseEntity<>(savedUser, HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
    
 }

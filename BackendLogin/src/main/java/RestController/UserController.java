@@ -25,10 +25,7 @@ import Tables.UserTable;
 import jakarta.validation.Valid;
 import services.UserService;
 
-/**
- * This controller handles all normal user operations
- * It includes secure registration and login functionality using Spring Security
- */
+
 @RestController
 @RequestMapping("/NormalUsers")
 @CrossOrigin(origins = "*") // Allow all origins for testing
@@ -40,10 +37,8 @@ public class UserController {
     @Autowired
 	private PasswordEncoder passwordEncoder;
 
-	/**
-	 * Constructor injection of dependencies
-	 * This ensures the password encoder is available for password operations
-	 */
+
+	 //password encoder is available for password operations
 	@Autowired
     public UserController(UserService userService, PasswordEncoder passwordEncoder) {
         this.userService = userService;
@@ -58,7 +53,6 @@ public class UserController {
 
     /**
      * This endpoint handles user registration
-     * It includes:
      * 1. Input validation
      * 2. Duplicate email checking
      * 3. Password hashing
@@ -136,9 +130,17 @@ public class UserController {
         return new ResponseEntity<>( HttpStatus.OK);
     }
     
+    @GetMapping("/findByEmail/{email}")
+    public ResponseEntity<UserTable> getUserByEmailGet(@PathVariable String email) {
+        UserTable user = userService.findByEmail(email);
+        if (user != null) {
+            return ResponseEntity.ok(user);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
     /**
      * This endpoint handles user login
-     * It includes:
      * 1. Input validation
      * 2. User lookup
      * 3. Secure password matching
@@ -149,48 +151,53 @@ public class UserController {
             return ResponseEntity.badRequest().body("Email and password are required");
         }
 
-        // ✅ Fetch user by email
+        // Fetch user by email
         UserTable user = userService.findByEmail(data.getEmail());
-		var paswrd =  user.getPassword();
-
-		System.out.println("stored Password : " + paswrd);
-
-        if (user != null) {
-            System.out.println("Entered Password: " + data.getPassword());
-            System.out.println("Stored Encrypted Password: " + user.getPassword());
- 
-	
-			boolean isMatch = passwordEncoder.matches(data.getPassword(), user.getPassword());
-			System.out.println("Password Match Result: " + isMatch);
-
-            if (isMatch) {
-                return new ResponseEntity<>("Login Successful!", HttpStatus.OK);
-            } else {
-                return new ResponseEntity<>("Invalid Credentials", HttpStatus.UNAUTHORIZED);
-            }
+        
+        // Check if user exists before accessing password
+        if (user == null) {
+            return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
+
+        System.out.println("Entered Password: " + data.getPassword());
+        System.out.println("Stored Encrypted Password: " + user.getPassword());
+ 
+        boolean isMatch = passwordEncoder.matches(data.getPassword(), user.getPassword());
+        System.out.println("Password Match Result: " + isMatch);
+
+        if (isMatch) {
+            return new ResponseEntity<>("Login Successful!", HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>("Invalid Credentials", HttpStatus.UNAUTHORIZED);
+        }
     }
 
 
     @PutMapping ("/Update/{email}")
-	public ResponseEntity<UserTable> UpdateUserByEmail (@PathVariable (value ="email") String email, @RequestBody UserTable NewUser) 
-	{
-		Optional<UserTable> OldUser = Optional.ofNullable(userService.findByEmail(email));
-		if (OldUser.isPresent())
-		{
-			UserTable UpdatedUser = OldUser.get();
-			UpdatedUser.setEmail(NewUser.getEmail());
-			UpdatedUser.setName(NewUser.getName());
-			UpdatedUser.setPassword(NewUser.getPassword());
-			
-			UserTable UserObject = userService.save(UpdatedUser);
-			
-			return new ResponseEntity<>(UserObject, HttpStatus.OK);
-
-			}
-		return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-
-	}
+    public ResponseEntity<UserTable> UpdateUserByEmail (@PathVariable (value ="email") String email, @RequestBody UserTable NewUser) 
+    {
+        Optional<UserTable> OldUser = Optional.ofNullable(userService.findByEmail(email));
+        if (OldUser.isPresent())
+        {
+            UserTable UpdatedUser = OldUser.get();
+            
+            // Only update fields that are provided
+            if (NewUser.getEmail() != null) {
+                UpdatedUser.setEmail(NewUser.getEmail());
+            }
+            if (NewUser.getName() != null) {
+                UpdatedUser.setName(NewUser.getName());
+            }
+            if (NewUser.getPassword() != null) {
+                // Hash the new password before saving
+                String hashedPassword = passwordEncoder.encode(NewUser.getPassword());
+                UpdatedUser.setPassword(hashedPassword);
+            }
+            
+            UserTable UserObject = userService.save(UpdatedUser);
+            return new ResponseEntity<>(UserObject, HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
    
 }

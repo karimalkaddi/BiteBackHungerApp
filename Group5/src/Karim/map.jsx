@@ -32,6 +32,7 @@ function Maps() {
         const fetchLocations = async () => {
             try {
                 const response = await axios.get('http://localhost:8080/locations/all');
+                console.log('API Response:', response.data); // Log the response
                 const parsedLocations = response.data.map((loc) => {
                     const [lat, lng] = loc.location.split(',').map(Number); // Split and parse lat/lng
                     return {

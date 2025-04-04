@@ -41,7 +41,7 @@ public class LocationsService {
             new locations("charity", "51.4970,-0.0990", "The Salvation Army"),
             new locations("charity", "51.4933,-0.0927", "London Homeless Shelter"),
             new locations("restaurant", "51.5267,-0.0754", "Dishoom Shoreditch"),
-            new locations("restaurant", "51.5125,-0.1992", "The Karim")
+            new locations("restaurant", "51.5125,-0.1992", "The charity")
             
         );
     

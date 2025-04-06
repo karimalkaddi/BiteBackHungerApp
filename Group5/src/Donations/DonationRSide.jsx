@@ -4,6 +4,7 @@ import RestaurantLayout from '../Components/RestaurantLayout';
 import './DonationRSide.css';
 import axios from 'axios';
 
+
 function DonationRSide() {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
@@ -12,10 +13,10 @@ function DonationRSide() {
   const locations = queryParams.get('location');
   const code = queryParams.get('code');
   const donationId = queryParams.get('id');
-  const [address, setAddress] = useState(locations); // Store address from URL
-  const [error, setError] = useState(null); // Error state
-  const mapRef = useRef(null); // Reference for the map container
-  const [map, setMap] = useState(null); // State to store map instance
+  const [address, setAddress] = useState(locations); 
+  const [error, setError] = useState(null); 
+  const mapRef = useRef(null); 
+  const [map, setMap] = useState(null); 
   const FCname = localStorage.getItem("F/Cname");
 
 
@@ -25,7 +26,7 @@ function DonationRSide() {
         const emailData = {
             toEmail: sessionStorage.getItem("restaurantEmail"),
             subject: "Donation completed",
-            text: "thank you for donating to "+FCname+" We hope you continue to donate and have a great day! DonationID: "+donationId,
+            text: "Thank you for donating to "+FCname+". We hope you continue to donate and have a great day! DonationID: "+donationId,
           };
           axios.post('http://localhost:8080/email/send', emailData)
       alert('Donation has been delivered call the foodbank to verify successful dropoff');
@@ -47,7 +48,7 @@ function DonationRSide() {
 
           if (data.status === 'OK') {
             const location = data.results[0].geometry.location;
-            setError(null); // Clear error
+            setError(null); 
             initMap(location); // Initialize the map with the location
           } else {
             setError('Address not found or invalid.');
@@ -76,7 +77,7 @@ function DonationRSide() {
         title: address,
       });
 
-      setMap(mapInstance); // Store map instance to prevent re-initialization
+      setMap(mapInstance); 
     }
   };
 
@@ -111,7 +112,6 @@ function DonationRSide() {
         <p>No donation details available.</p>
       )}
 
-      {/* Map container */}
       <div ref={mapRef} style={{ height: '500px', width: '100%' }}></div>
 
       {error && <p style={{ color: 'red' }}>{error}</p>}

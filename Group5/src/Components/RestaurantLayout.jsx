@@ -24,25 +24,16 @@ export default function RestaurantLayout() {
     <div style={styles.navbar}>
       
       <Link to='/SignInHome' style={styles.navLink}>Home</Link>
-      <div 
-        style={styles.dropdown}
-        onMouseEnter={handleMouseEnter} 
-        onMouseLeave={handleMouseLeave} 
-      >
-        <a href="#" style={styles.dropbtn}>Support Us</a>
-        
-        {isDropdownOpen && (
-          <div style={styles.dropdownContent}>
-            <a href="#donate-food" style={styles.dropdownItem}>Donate Food</a>
-            <a href="#donate-money" style={styles.dropdownItem}>Donate Money</a>
-          </div>
-        )}
-      </div>
+      
+      
+      <Link to='/AboutUs' style={styles.navLink}>About Us</Link>
        <Link to='/Report' style={styles.navLink}>Report user</Link>
         <Link to='/Charities' style={styles.navLink}>Charities/Foodbanks</Link>
       <Link to='/RestaurantDonate' style={styles.navLink}>Donate</Link>
       <Link to='/Map' style={styles.navLink}>Shelter Locations & more</Link>
-      <input type="text" style={styles.searchBar} placeholder="Search..." />
+      <Link to='/Profile' style={styles.navLink}>Profile</Link>
+       <Link to='/donation' style={styles.navLink}>CrowdFund</Link>
+     
 <div>
 <u
 onClick={signOut}

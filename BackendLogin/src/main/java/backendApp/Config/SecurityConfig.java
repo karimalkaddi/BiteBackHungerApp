@@ -53,6 +53,13 @@ public class SecurityConfig {
                 .requestMatchers("/h2-console/**").permitAll()  // Allow H2 console access
                 .requestMatchers("/NormalUsers/**").permitAll()  // Allow all normal user endpoints
                 .requestMatchers("/Restaurant/**").permitAll()   // Allow all restaurant endpoints
+                .requestMatchers("/locations/**").permitAll() 
+                .requestMatchers("/Donations/**").permitAll() 
+                .requestMatchers("/reports/**").permitAll() 
+                .requestMatchers("/api/donations/**").permitAll() 
+                .requestMatchers("/api/users/**").permitAll() 
+                .requestMatchers("/api/campaigns/**").permitAll() 
+                .requestMatchers("/api/payments/**").permitAll() 
                 .requestMatchers("/email/**").permitAll()        // Allow email endpoints
                 .requestMatchers("/csrf-token").permitAll()      // Allow CSRF token endpoint
                 .requestMatchers("/**").permitAll()              // Allow all other requests for testing

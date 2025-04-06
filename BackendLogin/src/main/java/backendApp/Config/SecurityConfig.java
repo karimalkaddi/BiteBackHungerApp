@@ -32,12 +32,19 @@ public class SecurityConfig {
                     "/NormalUsers/findByEmail", 
                     "/Restaurant/findByEmail", 
                     "/h2-console/**",
-                    "/NormalUsers/AddUser",
-                    "/Restaurant/AddUser",
-                    "/email/send",
-                    "/NormalUsers/Update/**",
+                    "/NormalUsers/**",
+                    "/Restaurant/**",
+                    "/email/**",
+                    "/api/donations/**",
+                    "/reports/**",
+                    "/api/users/**",
+                    "/api/payments/**",
+                    "/api/campaigns/**",
+                    "/Donations/**",
+                    "/locations/**",
                     "/Restaurant/Update/**",
-                    "/csrf-token"  // Add CSRF token endpoint
+                    "/NormalUsers/Update/**",
+                    "/csrf-token" // Add CSRF token endpoint
                 )  // Ignore CSRF for login, registration, update, and H2 console
             )
             

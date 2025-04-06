@@ -24,21 +24,23 @@ import org.springframework.boot.CommandLineRunner;
 @ComponentScan("backendapp")
 public class BackendLoginApp {
 
-    public static void main(String[] args) {
-        SpringApplication.run(BackendLoginApp.class, args);
-    }
+	public static void main(String[] args) {
+		SpringApplication.run(BackendLoginApp.class, args);
+	}
+	
+@Bean
+	public WebMvcConfigurer corsConfigurer() {
+		return new WebMvcConfigurer() {
+			@Override
+			public void addCorsMappings(CorsRegistry registry) {
+				registry.addMapping("/**")
+				.allowedMethods("GET","POST","PUT","DELETE","PATCH")
+				.allowedOrigins("http://localhost:5173");
+				
+			}
+		};
+	}
 
-    @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH")
-                        .allowedOrigins("http://localhost:5173");
-            }
-        };
-    }
 
     // Add the CommandLineRunner bean here
     @Bean

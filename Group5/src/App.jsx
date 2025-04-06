@@ -16,6 +16,11 @@ import Charities from './Pages/ikhra-foodbanks';
 import AboutUs from './Pages/AboutUs';
 import ProfilePage from './Pages/ProfilePage-ikhra';
 import Maps from './Karim/map';
+import DonationList from './David/DonationList';
+import CampaignList from './David/CampaignList';
+import DonatePage from './David/Donation';
+import Donation1 from './David/Donation1';
+import Donation2 from './David/Donation2';
 
 
 
@@ -45,9 +50,15 @@ import Maps from './Karim/map';
           <Route path={'/SignInHome'} element={<SignInHome/>}></Route>
           <Route path={'/Tasks'} element={<Tasks/>}></Route>
           <Route path={'/Charities'} element={<Charities/>}></Route>
-          <Route path={'/Map'} element={<Maps/>}></Route>          
-          <Route path={'/Profile'} element={<ProfilePage/>}></Route>
+          <Route path={'/Map'} element={<Maps/>}></Route>
           <Route path={'/AboutUs'} element={<AboutUs/>}></Route>
+          <Route path={'/Profile'} element={<ProfilePage/>}></Route>
+            <Route path="/campaigns" element={<CampaignList/>} />
+            <Route path="/donation" element={<DonatePage/>} />
+            <Route path="/donation1" element={<Donation1/>} />
+            <Route path="/donation2" element={<Donation2/>} />
+            <Route path="/donations" element={<DonationList/>} />
+
         </Routes>
       </BrowserRouter>
     )

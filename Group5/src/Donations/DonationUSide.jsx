@@ -54,7 +54,7 @@ function DonationUSide() {
         const emailData = {
             toEmail: sessionStorage.getItem("userEmail"),
             subject: "Donation completed",
-            text: "thank you for assisting the donation from "+donationName+" to "+FCname+" We hope you continue to donate or assist and have a great day! DonationID: "+donationId,
+            text: "Thank you for assisting the donation from "+donationName+" to "+FCname+". We hope you continue to donate or assist and have a great day! DonationID: "+donationId,
           };
            axios.post('http://localhost:8080/email/send', emailData)
         alert('Donation completed');

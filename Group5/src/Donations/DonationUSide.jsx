@@ -11,6 +11,7 @@ function DonationUSide() {
   const navigate = useNavigate();
   const donationName = queryParams.get('donationName');
   const locations = queryParams.get('location');
+  const pickUp = queryParams.get('pickUp');
   const code = queryParams.get('code');
   const donationId = queryParams.get('id');
   const [address, setAddress] = useState(locations); 
@@ -30,6 +31,7 @@ function DonationUSide() {
     const RI = response.restaurantId;
     const CO = response.code;
     const LO = response.location;
+    const PU = response.pickUp
     const NA = response.name;
     
 
@@ -44,6 +46,7 @@ function DonationUSide() {
             restaurantId: RI,
             code: CO,
             location: LO,
+            pickUp:PU,
             userId: Uid,
             completedTask: 'COMPLETEDTASK',
             name: NA
@@ -138,10 +141,11 @@ function DonationUSide() {
           <h1>Donation Details for {donationName}</h1>
           <ul>
             <li><strong>Restaurant Name:</strong> {donationName}</li>
+            <li><strong>Restaurant Pick Up Address:</strong> {pickUp}</li>
             <li><strong>Foodbank/Charity name:</strong> {FCname}</li>
             <li><strong>DonationID:</strong> {donationId}</li>
-            <li><strong>Location:</strong> {locations}</li>
             <li><strong>Donation Code:</strong> {code}</li>
+            <li><strong>Delivery Location:</strong> {locations}</li>
           </ul>
         </div>
       ) : (

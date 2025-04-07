@@ -1,4 +1,4 @@
-package config;
+package Config;
 
 import io.jsonwebtoken.Claims;
 

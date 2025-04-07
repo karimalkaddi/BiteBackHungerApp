@@ -1,8 +1,9 @@
 package RestController;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
 import java.util.Map;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -10,7 +11,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import DataTransferObject.DTORestaurants;
 import Tables.RestaurantTable;
@@ -168,20 +177,15 @@ public class RestaurantController {
             RestaurantTable UpdatedUser = OldUser.get();
             
             // Only update fields that are provided
-            if (NewUser.getEmail() != null) {
-                UpdatedUser.setEmail(NewUser.getEmail());
-            }
-            if (NewUser.getName() != null) {
-                UpdatedUser.setName(NewUser.getName());
-            }
-            if (NewUser.getPassword() != null) {
+			UpdatedUser.setEmail(NewUser.getEmail());
+			UpdatedUser.setName(NewUser.getName());
+			
+            
+          
                 // Hash the new password before saving
                 String hashedPassword = passwordEncoder.encode(NewUser.getPassword());
                 UpdatedUser.setPassword(hashedPassword);
-            }
-            if (NewUser.getUserType() != null) {
-                UpdatedUser.setUserType(NewUser.getUserType());
-            }
+            
             
             RestaurantTable savedUser = restaurantService.save(UpdatedUser);
             return new ResponseEntity<>(savedUser, HttpStatus.OK);

@@ -18,7 +18,7 @@ function OTPVerification() {
   useEffect(() => {
     if (!email && !sessionStorage.getItem("otpVerified")) {
       toast.error("No email found. Redirecting...");
-      navigate("/business-register");
+      navigate("/Sign_Up");
     }
   }, [email, navigate]);
 
@@ -39,7 +39,7 @@ function OTPVerification() {
       sessionStorage.removeItem("pendingEmail");
       sessionStorage.setItem("otpVerified", true);
       setTimeout(() => {
-        navigate("/business-login");
+        navigate("/SignInHome");
       }, 1500);
     } catch (err) {
       toast.error(err.response?.data?.error || "Invalid OTP ❌");

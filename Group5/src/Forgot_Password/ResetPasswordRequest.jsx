@@ -21,7 +21,9 @@ function ResetPasswordRequest() {
       toast.success("OTP sent! Proceed to reset password.");
       navigate("/reset-password");
     } catch (error) {
+      alert("Email was not found.")
       toast.error(
+
         "Failed: " + (error.response?.data?.error || "Unknown error")
       );
     }

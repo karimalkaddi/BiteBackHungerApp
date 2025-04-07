@@ -1,8 +1,8 @@
 package RestController;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.CrossOrigin;
+
 import DataTransferObject.DataTransfer;
 import Tables.UserTable;
 import jakarta.validation.Valid;
@@ -181,19 +182,12 @@ public class UserController {
         {
             UserTable UpdatedUser = OldUser.get();
             
-            // Only update fields that are provided
-            if (NewUser.getEmail() != null) {
-                UpdatedUser.setEmail(NewUser.getEmail());
-            }
-            if (NewUser.getName() != null) {
-                UpdatedUser.setName(NewUser.getName());
-            }
-            if (NewUser.getPassword() != null) {
-                // Hash the new password before saving
+            UpdatedUser.setEmail(NewUser.getEmail());
+			UpdatedUser.setName(NewUser.getName());
+  // Hash the new password before saving
                 String hashedPassword = passwordEncoder.encode(NewUser.getPassword());
                 UpdatedUser.setPassword(hashedPassword);
-            }
-            
+
             UserTable UserObject = userService.save(UpdatedUser);
             return new ResponseEntity<>(UserObject, HttpStatus.OK);
         }

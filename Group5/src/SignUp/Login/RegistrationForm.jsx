@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import axios from "axios";
 import Layout from "../../Components/Layout";
+import { toast } from "react-toastify";
 
 
 function RegistrationForm() {
@@ -89,12 +90,15 @@ function RegistrationForm() {
                     const emailData = {
                         toEmail: sessionStorage.getItem("restaurantEmail"),
                         subject: "Restaurant Registration complete",
-                        text: "thank you for registering your business with us, we hope you have a great experience",
+                        text: "Thank you for registering your business with us, we hope you have a great experience",
                       };
                        axios.post('http://localhost:8080/email/send', emailData)
-                    alert("Registered successfully.");
-                    navigate('/SignInHome');
-                }
+                       const E ={email: emailRef.current.value};
+                       await axios.post("http://localhost:8080/business/register", E);
+                    toast.success("OTP sent ✅ Please verify your email.");
+                        sessionStorage.setItem("pendingEmail",emailRef.current.value);
+                        sessionStorage.removeItem("otpVerified");
+                        setTimeout(() => navigate("/otp"), 1500);}
             }
 
             // Security: Normal user registration with secure data handling
@@ -117,11 +121,15 @@ function RegistrationForm() {
                     const emailData = {
                         toEmail: sessionStorage.getItem("userEmail"),
                         subject: "User Registration complete",
-                        text: "thank you for registering an account with us, we hope you have a great experience",
+                        text: "Thank you for registering an account with us, we hope you have a great experience",
                       };
                        axios.post('http://localhost:8080/email/send', emailData)
-                    alert("Registered successfully.");
-                    navigate('/SignInHome');
+                    const E ={email: emailRef.current.value};
+                    await axios.post("http://localhost:8080/business/register", E);
+                    toast.success("OTP sent ✅ Please verify your email.");
+                    sessionStorage.setItem("pendingEmail", emailRef.current.value);
+                    sessionStorage.removeItem("otpVerified");
+                    setTimeout(() => navigate("/otp"), 1500);
                 }
             }
         } catch (error) {

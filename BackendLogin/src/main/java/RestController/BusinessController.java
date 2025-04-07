@@ -1,18 +1,23 @@
 // src/main/java/RestController/BusinessController.java
 package RestController;
 
-import Tables.BusinessTable;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import services.BusinessService;
-import model.JwtResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
+import Tables.BusinessTable;
+import jakarta.validation.Valid;
+import model.JwtResponse;
+import services.BusinessService;
 
 @RestController
 @RequestMapping("/business")
@@ -78,7 +83,7 @@ public class BusinessController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
-    
+
     @PostMapping("/reset-password")
     public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> req) {
         String email = req.get("email");

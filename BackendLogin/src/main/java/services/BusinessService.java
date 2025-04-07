@@ -1,43 +1,28 @@
 package services;
 
-import Tables.BusinessTable;
-import config.JwtUtil;
-import org.springframework.security.core.AuthenticationException;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
-import org.springframework.stereotype.Service;
-
-import RestController.BusinessController;
-import repository.BusinessRepo;
-import org.springframework.security.core.Authentication;
-
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Optional;
 import java.util.Random;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import Config.JwtUtil;
+import RestController.BusinessController;
+import Tables.BusinessTable;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import repository.BusinessRepo;
 
 @Service
 public class BusinessService {
     
     private static final Logger logger = LoggerFactory.getLogger(BusinessController.class);
 
-    @Autowired
-    private AuthenticationManager authenticationManager;
-
-    @Autowired
-    private CustomBusinessDetailsService userDetailsService;
+   
 
     @Autowired
     private BusinessRepo businessRepo;
@@ -45,11 +30,9 @@ public class BusinessService {
     // @Autowired
     // private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private JavaMailSender mailSender;
 
     @Autowired
-   private emailService emailService;
+   private EmailService emailService;
 
 
     @Autowired

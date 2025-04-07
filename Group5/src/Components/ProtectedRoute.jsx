@@ -4,7 +4,7 @@ import { Navigate } from "react-router-dom";
 
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem("jwtToken");
-  return token ? children : <Navigate to="/business-login" replace />;
+  return token ? children : <Navigate to="/SignInHome" replace />;
 };
 
 ProtectedRoute.propTypes = {

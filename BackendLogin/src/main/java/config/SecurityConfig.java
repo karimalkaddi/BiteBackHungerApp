@@ -1,82 +1,84 @@
-package config;
+package Config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
-import services.CustomBusinessDetailsService;
-import config.JwtAuthenticationFilter;
 
-@ComponentScan
+ //configures how the application handles security, authentication, and authorization
 @Configuration
-@EnableWebSecurity
+@EnableWebSecurity 
 public class SecurityConfig {
 
-    @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+// method determines which URLs are protected and how they are protected
 
-    // Security Filter Chain Configuration
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-        .csrf(csrf -> csrf.disable()) // Disable CSRF protection explicitly
-        .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/business/register", "/business/verify-otp"  ,"/business/reset-password-request", "/business/reset-password" , "/otp" , "/otp/verify ", "/business/login", "/business/**", "/otp/**", "/email/**", "/h2-console/**")
-            .permitAll()  // Allow these public endpoints
-            .anyRequest().authenticated()  // Secure all other requests
-        )
-        .headers(headers -> headers
-             .frameOptions(frameOptions -> frameOptions.sameOrigin())  // Use the Customizer approach for frame options
+            // Configure CSRF protection
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                .ignoringRequestMatchers(
+                    "/NormalUsers/findByEmail", 
+                    "/Restaurant/findByEmail", 
+                    "/h2-console/**",
+                    "/NormalUsers/**",
+                    "/Restaurant/**",
+                    "/email/**",
+                    "/api/donations/**",
+                    "/reports/**",
+                    "/api/users/**",
+                    "/api/payments/**",
+                    "/api/campaigns/**",
+                    "/Donations/**",
+                    "/business/**",
+                    "/locations/**",
+                    "/Restaurant/Update/**",
+                    "/NormalUsers/Update/**",
+                    "/otp/**",
+                    "/csrf-token" // Add CSRF token endpoint
+                )  // Ignore CSRF for login, registration, update, and H2 console
             )
-        .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);  // Add the JWT filter before the authentication filter
+            
+            // Configure which URLs are accessible
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/h2-console/**").permitAll()  // Allow H2 console access
+                .requestMatchers("/NormalUsers/**").permitAll()  // Allow all normal user endpoints
+                .requestMatchers("/Restaurant/**").permitAll()   // Allow all restaurant endpoints
+                .requestMatchers("/locations/**").permitAll() 
+                .requestMatchers("/business/**").permitAll() 
+                .requestMatchers("/NormalUsers/Update/**").permitAll() 
+                .requestMatchers("/Restaurant/*Update/**").permitAll() 
+                .requestMatchers("/Donations/**").permitAll() 
+                .requestMatchers("/reports/**").permitAll() 
+                .requestMatchers("/api/donations/**").permitAll() 
+                .requestMatchers("/api/users/**").permitAll() 
+                .requestMatchers("/api/campaigns/**").permitAll() 
+                .requestMatchers("/api/payments/**").permitAll() 
+                .requestMatchers("/email/**").permitAll()        // Allow email endpoints
+                .requestMatchers("/csrf-token").permitAll()    
+                .requestMatchers("/otp/**").permitAll()   // Allow CSRF token endpoint
+                .requestMatchers("/**").permitAll()              // Allow all other requests for testing
+            )
+            
+            // Allow H2 console to be accessed (needed for development)
+            .headers(headers -> headers
+                .frameOptions(frameOptions -> frameOptions.disable())
+            );
 
         return http.build();
     }
 
-    // CORS Configuration
+//BCryptPasswordEncoder to create secure password hashing
     @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")
-                        .allowedOrigins("*")  // Allow all origins (can be restricted to specific origins)
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
-                        .allowedHeaders("*");
-            }
-        };
-    }
-
-    // Password Encoder Bean
-    // @Bean
-    // public PasswordEncoder passwordEncoder() {
-    //     return new BCryptPasswordEncoder();
-    // }
-
-    // Authentication Provider Bean
-    @Bean
-    public DaoAuthenticationProvider authenticationProvider(CustomBusinessDetailsService businessDetailsService) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(businessDetailsService);
-        // provider.setPasswordEncoder(passwordEncoder());
-        return provider;
-    }
-
-    // Define AuthenticationManager Bean explicitly
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
-        return authenticationConfiguration.getAuthenticationManager();
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

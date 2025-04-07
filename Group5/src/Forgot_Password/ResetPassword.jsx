@@ -18,7 +18,7 @@ function ResetPassword() {
     const stored = sessionStorage.getItem("resetEmail");
     if (!stored) {
       toast.warning("No email found. Redirecting...");
-      navigate("/business-login");
+      navigate("/Sign_Up");
     } else {
       setEmail(stored);
     }
@@ -33,23 +33,59 @@ function ResetPassword() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (newPassword !== confirmPassword)
-      return toast.error("Passwords do not match");
-    setLoading(true);
-    try {
-      await axios.post("http://localhost:8080/business/reset-password", {
-        email,
-        otp,
-        newPassword,
-      });
-      toast.success("Password reset successfully ✅");
-      sessionStorage.removeItem("resetEmail");
-      navigate("/business-login");
-    } catch (err) {
-      toast.error(err.response?.data?.error || "Failed to reset password ❌");
-    } finally {
-      setLoading(false);
+
+    if (newPassword !== confirmPassword) {
+      toast.error("❌ Passwords do not match");
+      return;
     }
+
+    setLoading(true);
+
+    try {
+      // Try Normal User first
+      const normalUserRes = await axios.get(`http://localhost:8080/NormalUsers/findByEmail/${email}`);
+      if (normalUserRes.status === 200 && normalUserRes.data?.name) {
+        const { name } = normalUserRes.data;
+        const NP = {
+          name,
+          email,
+          password: newPassword,
+          User: "USER",
+        };
+
+        await axios.put(`http://localhost:8080/NormalUsers/Update/${email}`, NP);
+        toast.success("✅ Password reset for Normal User");
+        sessionStorage.removeItem("resetEmail");
+        navigate("/Login");
+        return;
+      }
+    } catch (err) {
+      // Normal User not found — continue to check Restaurant
+    }
+
+    try {
+      const restaurantRes = await axios.get(`http://localhost:8080/Restaurant/email/${email}`);
+      if (restaurantRes.status === 200 && restaurantRes.data?.name) {
+        const { name } = restaurantRes.data;
+        const NP = {
+          name,
+          email,
+          password: newPassword,
+          User: "BUSINESS",
+        };
+
+        await axios.put(`http://localhost:8080/Restaurant/Update/${email}`, NP);
+        toast.success("✅ Password reset for Restaurant");
+        sessionStorage.removeItem("resetEmail");
+        navigate("/Login");
+        return;
+      }
+    } catch (err) {
+      // Restaurant not found — show error
+    }
+
+    toast.error("❌ Email not found in any user records");
+    setLoading(false);
   };
 
   return (

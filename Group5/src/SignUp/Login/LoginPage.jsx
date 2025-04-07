@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router";
 import Layout from "../../Components/Layout";
+import { toast } from "react-toastify";
 
 function LoginPage() {
     const emailRef = useRef();
@@ -28,12 +29,12 @@ function LoginPage() {
             
             if (response.status === 200 && response.data === "Login Successful!") {
                 // Security: Store user credentials in session storage
-                alert("Successful login as Normal User");
+                toast.success("Successful login as Normal User");
                 const userResponse = await axios.get(`http://localhost:8080/NormalUsers/findByEmail/${emailRef.current.value}`);
                 const userData = userResponse.data;
                 sessionStorage.setItem("idUser", userData.id);
                 sessionStorage.setItem("userEmail", emailRef.current.value);
-                navigate('/SignInHome');
+                setTimeout(() => navigate("/SignInHome"), 1500);
                 return;
             }
         } catch (error) {
@@ -52,12 +53,12 @@ function LoginPage() {
             
             if (response.status === 200 && response.data === "Login Successful!") {
                 // Security: Store restaurant credentials in session storage
-                alert("Successful login as Restaurant User");
+                toast.success("Successful login as Restaurant User");
                 const restaurantResponse = await axios.get(`http://localhost:8080/Restaurant/email/${emailRef.current.value}`);
                 const restaurantData = restaurantResponse.data;
                 sessionStorage.setItem("restaurantId", restaurantData.id);
                 sessionStorage.setItem("restaurantEmail", emailRef.current.value);
-                navigate('/SignInHome');
+                setTimeout(() => navigate("/SignInHome"), 1500);
                 return;
             }
         } catch (error) {
@@ -94,7 +95,11 @@ function LoginPage() {
                             required
                             style={styles.input}
                         />
-                    </div>
+                    </div> 
+                    <div> <a href="/reset-password-request" style={styles.forgotPassword}>
+          Forgot Password?
+        </a></div>
+
                     <button type="submit" style={styles.button}>Login</button>
                 </form>
             </div>

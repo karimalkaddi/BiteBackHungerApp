@@ -1,5 +1,6 @@
 package backendApp;
 
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -12,8 +13,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import services.LocationsService;
 
-import org.springframework.boot.CommandLineRunner;
-
 @SpringBootApplication
 @EnableJpaAuditing
 @EntityScan("Tables")
@@ -22,6 +21,7 @@ import org.springframework.boot.CommandLineRunner;
 @ComponentScan("RestController")
 @ComponentScan("services")
 @ComponentScan("backendapp")
+@ComponentScan("Config")
 public class BackendLoginApp {
 
 	public static void main(String[] args) {

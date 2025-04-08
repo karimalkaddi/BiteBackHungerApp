@@ -27,6 +27,8 @@ export default function UserLayout() {
       <Link to='/SignInHome' style={styles.navLink}>Home</Link>
       
       <Link to='/AboutUs' style={styles.navLink}>About Us</Link>
+             <Link to='/Report' style={styles.navLink}>Report user</Link>
+      
       <Link to='/Reward' style={styles.navLink}>rewards</Link>
        <Link to='/Charities' style={styles.navLink}>Charities/Foodbanks</Link>
       <Link to='/UserDonate' style={styles.navLink}>Donate Assist</Link>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 export default function UserLayout() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -18,7 +19,8 @@ export default function UserLayout() {
     {
       sessionStorage.removeItem("idUser");
       sessionStorage.removeItem("userEmail");
-      navigate('/Home');
+      toast.success("You have successfully signed out")
+      setTimeout(() =>navigate('/Home'),1000);
     };
 
   return (
@@ -27,8 +29,6 @@ export default function UserLayout() {
       <Link to='/SignInHome' style={styles.navLink}>Home</Link>
       
       <Link to='/AboutUs' style={styles.navLink}>About Us</Link>
-             <Link to='/Report' style={styles.navLink}>Report user</Link>
-      
       <Link to='/Reward' style={styles.navLink}>rewards</Link>
        <Link to='/Charities' style={styles.navLink}>Charities/Foodbanks</Link>
       <Link to='/UserDonate' style={styles.navLink}>Donate Assist</Link>

@@ -99,7 +99,7 @@ function DonationRSide() {
             <li><strong>DonationID:</strong> {donationId}</li>
             <li><strong>Donation Code:</strong> {code}</li>
             <li>
-              Make sure to ask for the <u><b>Donation Code</b></u> above before giving the order and confirm it matches the user <b>{FCname}</b>
+              Make sure to ask for the <u><b>Donation Code</b></u> above before giving the order and confirm it matches the user
             </li>
           </ul>
         </div>

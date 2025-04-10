@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 export default function RestaurantLayout() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -17,7 +18,8 @@ export default function RestaurantLayout() {
     {
       sessionStorage.removeItem("restaurantEmail");
       sessionStorage.removeItem("restaurantId");
-      navigate('/Home');
+      toast.success("You have successfully signed out")
+      setTimeout(() =>navigate('/Home'),1000);
     };
 
   return (

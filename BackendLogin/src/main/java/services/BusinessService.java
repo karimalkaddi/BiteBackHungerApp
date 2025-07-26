@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import Config.JwtUtil;
+import config.JwtUtil;
 import RestController.BusinessController;
 import Tables.BusinessTable;
 import io.jsonwebtoken.Jwts;
@@ -32,7 +32,7 @@ public class BusinessService {
 
 
     @Autowired
-   private EmailService emailService;
+   private emailService emailService;
 
 
     @Autowired

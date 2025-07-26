@@ -26,7 +26,7 @@ public class PaymentService {
 
   
     @Autowired
-    private EmailService emailServiceImpl;
+    private emailService emailServiceImpl;
 
     @Transactional
     public Payment processPayment(DonationDTO Donation) {

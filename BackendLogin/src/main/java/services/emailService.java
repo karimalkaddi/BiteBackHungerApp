@@ -14,9 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
-
 @Service
-public class EmailService implements Email {
+public class emailService implements Email {
 
     @Autowired
     private JavaMailSender mailSender;

@@ -12,7 +12,7 @@ import Tables.UserTable;
 import repository.DonationRepo;
 import repository.RestaurantRepo;
 import repository.UserRepo;
-import services.EmailService;
+import services.emailService;
 
 
 @Component
@@ -20,7 +20,7 @@ public class Tester implements CommandLineRunner{
 	
 
     @Autowired
-    private EmailService emailService;
+    private emailService emailService;
 
     @Autowired
     private JavaMailSender mailSender;
